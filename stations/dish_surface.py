@@ -1,9 +1,10 @@
 import station
 
+#Station where a dish can be left, and it can hold at most one dish at a time.
 class DishSurface(station.Station):
     def __init__(self, row, column):
         super().__init__(row, column)
-        self.content = None
+        self.__content = None
 
     @property
     def content(self):

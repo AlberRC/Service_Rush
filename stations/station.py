@@ -1,5 +1,9 @@
+#Base class for every station of the kitchen. A station is located by its row and column
 class Station:
     def __init__(self, row, column):
+        #Private attributes are created here, and then filled using the setters below
+        self.__row = None
+        self.__column = None
         self.row = row
         self.column = column
 

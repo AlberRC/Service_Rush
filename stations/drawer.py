@@ -1,9 +1,10 @@
 import station
-import ingredient
 
+#Station a specific kind of ingredient, depending on the name given when created
 class Drawer(station.Station):
     def __init__(self, row, column, ingredient_name):
         super().__init__(row, column)
+        self.__ingredient_name = None
         self.ingredient_name = ingredient_name
 
     @property
