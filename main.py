@@ -1,11 +1,3 @@
-import os
-import sys
-
-# The classes are inside the folders "src" and "stations", so we tell Python where to find them
-BASE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BASE, "src"))
-sys.path.insert(0, os.path.join(BASE, "stations"))
-
 from constants import GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME
 from ingredient import Ingredient
 from recipe import Recipe
@@ -23,25 +15,25 @@ from bin import Bin
 
 
 def main():
-    # Ingredient
+    #Ingredient
     onion = Ingredient("onion")
     print("Ingredient:", onion.name, onion.state, onion.cooked)
     onion.state = "chopped"
     print("After chopping:", onion.state)
 
-    # Recipe and Order
+    #Recipe and Order
     gazpacho = Recipe("gazpacho", ["tomato", "onion"], "blender",
                       GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME)
     order = Order(gazpacho)
     print("Order for:", order.recipe.name, "->", order.remaining_seconds, "seconds left")
 
-    # Dish
+    #Dish
     dish = Dish()
     print("Dish empty?", dish.is_empty)
     dish.preparation = "gazpacho"
     print("Dish ready to serve?", dish.is_ready_to_serve)
 
-    # Chef (a chef can only carry a Dish)
+    #Chef (a chef can only carry a Dish)
     chef1 = Chef(1, 5, 2)
     chef2 = Chef(2, 5, 6)
     chef1.held_dish = dish
@@ -51,7 +43,7 @@ def main():
     except ValueError as error:
         print("Error caught:", error)
 
-    # Stations
+    #Stations
     drawer = Drawer(0, 0, "onion")
     surface = DishSurface(0, 3)
     pan = Equipment(8, 7, "pan")
@@ -63,7 +55,7 @@ def main():
     print("Board ingredients:", board.ingredients)
     print("Bin position:", trash.row, trash.column)
 
-    # Kitchen, Service board and Game
+    #Kitchen, Service board and Game
     layout = [["floor", "floor"], ["floor", "floor"]]
     kitchen = Kitchen(layout, chef1, chef2, [gazpacho])
     service_board = ServiceBoard([gazpacho])

@@ -1,12 +1,16 @@
 from dish import Dish
 
-#Chef, that moves around the kitchen and can carry one dish at a time
 class Chef:
-    def __init__(self, chef_id: int, x: int, y: int):
+
+    VALID_DIRECTIONS = ("up", "down", "left", "right")
+
+    def __init__(self, chef_id: int, x: int, y: int, facing: str = "down"):
         self._chef_id = chef_id
         self._x = x
         self._y = y
         self._held_dish = None
+        self._facing = None
+        self.facing = facing
 
     @property
     def chef_id(self):
@@ -41,3 +45,13 @@ class Chef:
     @property
     def is_carrying(self):
         return self._held_dish is not None
+
+    @property
+    def facing(self):
+        return self._facing
+
+    @facing.setter
+    def facing(self, value: str):
+        if value not in self.VALID_DIRECTIONS:
+            raise ValueError("Invalid direction.")
+        self._facing = value

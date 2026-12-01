@@ -26,4 +26,23 @@ OMELETTE_TIME = 60
 BROKEN_EGGS_POINTS = 12
 BROKEN_EGGS_PENALTY = 6
 BROKEN_EGGS_TIME = 60
-#More dishes will be added
+
+
+LAYOUT_LEVEL_1 = [
+    ["onion", "egg", "chorizo", "worktop", "board", "worktop", "blender", "worktop", "worktop", "worktop", "worktop", "serve"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["wall", "pass", "wall", "pass", "wall", "bin", "wall", "pass", "wall", "wall", "pass", "wall"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
+    ["tomato", "potato", "worktop", "worktop", "worktop", "board", "worktop", "pan", "worktop", "plates", "worktop", "worktop"],
+]
+
+DRAWER_NAMES = ("onion", "egg", "chorizo", "tomato", "potato")
+
+CHEF1_START_ROW = 2
+CHEF1_START_COL = 5
+CHEF2_START_ROW = 6
+CHEF2_START_COL = 5

@@ -1,4 +1,4 @@
-from constants import MATCH_DURATION_FRAMES
+from constants import MATCH_DURATION_FRAMES, FPS
 
 #Board that keeps the state of the match, with orders waiting, score, failures, level, and remaining time
 class ServiceBoard:
@@ -49,3 +49,8 @@ class ServiceBoard:
     @service_frames.setter
     def service_frames(self, value):
         self._service_frames = value
+
+#Seconds left until the service ends (the board counts frames, 30 frames = 1 second)
+    @property
+    def remaining_seconds(self):
+        return max(0, self._service_frames) // FPS
