@@ -113,3 +113,7 @@ ICON_SPRITES = {
     "heart_full": (48, 64),
     "heart_empty": (48, 80),
 }
+
+MOVE_HOLD_FRAMES = 6
+MOVE_REPEAT_FRAMES = 4
+WALKABLE_TILE = "floor"

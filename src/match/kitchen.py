@@ -1,6 +1,8 @@
 import pyxel
-from constants.constants import (DRAWER_NAMES, SERVICE_BOARD_HEIGHT, GRID_ROWS
-, GRID_COLS, TILE_SIZE, TILE_SPRITES, SPRITE_BANK, DISH_SPRITES, COLOR_TRANSPARENT, INGREDIENT_SPRITES)
+from constants.constants import (DRAWER_NAMES, SERVICE_BOARD_HEIGHT, GRID_ROWS,
+                                 GRID_COLS, TILE_SIZE, TILE_SPRITES, SPRITE_BANK,
+                                 DISH_SPRITES, COLOR_TRANSPARENT, INGREDIENT_SPRITES,
+                                 WALKABLE_TILE, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES)
 from stations.drawer import Drawer
 from stations.chopping_board import ChoppingBoard
 from stations.equipment import Equipment
@@ -105,3 +107,42 @@ class Kitchen:
 
         self.__chef1.draw()
         self.__chef2.draw()
+
+    def is_walkable(self, row, col):
+        if row < 0 or row >= GRID_ROWS or col < 0 or  col >= GRID_COLS:
+            return False
+        return self.__layout[row][col] == WALKABLE_TILE
+
+    def move_chef(self, chef, direction):
+        chef.facing = direction
+        target_row = chef.y
+        target_col = chef.x
+
+        if direction == "up":
+            target_row = target_row - 1
+        elif direction == "down":
+            target_row = target_row + 1
+        elif direction == "left":
+            target_col = target_col - 1
+        elif direction == "right":
+            target_col = target_col + 1
+
+        if self.is_walkable(target_row, target_col):
+            chef.y = target_row
+            chef.x = target_col
+
+    def chef_movement(self, chef, up_key, down_key, left_key, right_key):
+        if pyxel.btnp(up_key, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES):
+            self.move_chef(chef, "up")
+        elif pyxel.btnp(down_key, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES):
+            self.move_chef(chef, "down")
+        elif pyxel.btnp(left_key, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES):
+            self.move_chef(chef, "left")
+        elif pyxel.btnp(right_key, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES):
+            self.move_chef(chef, "right")
+
+    def update(self):
+        #Chef 1
+        self.chef_movement(self.chef1, pyxel.KEY_W, pyxel.KEY_S, pyxel.KEY_A, pyxel.KEY_D)
+        #Chef 2
+        self.chef_movement(self.chef2, pyxel.KEY_UP, pyxel.KEY_DOWN, pyxel.KEY_LEFT, pyxel.KEY_RIGHT)

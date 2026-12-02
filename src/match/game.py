@@ -17,7 +17,7 @@ class Game:
         return self.__kitchen
 
     def update(self):
-        pass
+        self.kitchen.update()
 
     def draw(self):
         pyxel.cls(0)
