@@ -1,70 +1,30 @@
-from constants import GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME
-from ingredient import Ingredient
-from recipe import Recipe
-from dish import Dish
-from order import Order
-from chef import Chef
-from kitchen import Kitchen
-from service_board import ServiceBoard
-from game import Game
-from drawer import Drawer
-from dish_surface import DishSurface
-from equipment import Equipment
-from chopping_board import ChoppingBoard
-from bin import Bin
+import pyxel
 
-
-def main():
-    #Ingredient
-    onion = Ingredient("onion")
-    print("Ingredient:", onion.name, onion.state, onion.cooked)
-    onion.state = "chopped"
-    print("After chopping:", onion.state)
-
-    #Recipe and Order
-    gazpacho = Recipe("gazpacho", ["tomato", "onion"], "blender",
-                      GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME)
-    order = Order(gazpacho)
-    print("Order for:", order.recipe.name, "->", order.remaining_seconds, "seconds left")
-
-    #Dish
-    dish = Dish()
-    print("Dish empty?", dish.is_empty)
-    dish.preparation = "gazpacho"
-    print("Dish ready to serve?", dish.is_ready_to_serve)
-
-    #Chef (a chef can only carry a Dish)
-    chef1 = Chef(1, 5, 2)
-    chef2 = Chef(2, 5, 6)
-    chef1.held_dish = dish
-    print("Chef 1 carrying?", chef1.is_carrying)
-    try:
-        chef2.held_dish = "a spoon"
-    except ValueError as error:
-        print("Error caught:", error)
-
-    #Stations
-    drawer = Drawer(0, 0, "onion")
-    surface = DishSurface(0, 3)
-    pan = Equipment(8, 7, "pan")
-    board = ChoppingBoard(0, 4)
-    trash = Bin(4, 5)
-    print("Drawer gives:", drawer.ingredient_name)
-    print("Surface empty?", surface.is_empty)
-    print("Pan equipment type:", pan.equipment_type)
-    print("Board ingredients:", board.ingredients)
-    print("Bin position:", trash.row, trash.column)
-
-    #Kitchen, Service board and Game
-    layout = [["floor", "floor"], ["floor", "floor"]]
-    kitchen = Kitchen(layout, chef1, chef2, [gazpacho])
-    service_board = ServiceBoard([gazpacho])
-    service_board.orders.append(order)
-    game = Game(service_board, kitchen)
-    print("Game level:", game.service_board.level)
-    print("Orders waiting:", len(game.service_board.orders))
-    print("Chef 2 starts at:", game.kitchen.chef2.x, game.kitchen.chef2.y)
-
+from constants.constants import (CHEF1_START_ROW, CHEF1_START_COL, CHEF2_START_ROW, CHEF2_START_COL,
+                                LAYOUT_LEVEL, SCREEN_WIDTH, SCREEN_HEIGHT, FPS, GAZPACHO_POINTS,
+                                GAZPACHO_PENALTY, GAZPACHO_TIME, OMELETTE_POINTS, OMELETTE_PENALTY,
+                                OMELETTE_TIME, BROKEN_EGGS_POINTS, BROKEN_EGGS_PENALTY, BROKEN_EGGS_TIME)
+from match.chef import Chef
+from match.recipe import Recipe
+from match.kitchen import Kitchen
+from match.service_board import ServiceBoard
+from match.game import Game
 
 if __name__ == "__main__":
-    main()
+    pyxel.init(SCREEN_WIDTH, SCREEN_HEIGHT, title="Service Rush", fps=FPS, display_scale=4)
+    pyxel.load("sprites/service_rush.pyxres")
+
+    recipes = [
+        Recipe("gazpacho", ["tomato", "onion"], "blender", GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME),
+        Recipe("spanish omelette", ["potato", "egg"], "pan", OMELETTE_POINTS, OMELETTE_PENALTY, OMELETTE_TIME),
+        Recipe("broken eggs with chorizo", ["potato", "chorizo", "egg"], "pan", BROKEN_EGGS_POINTS, BROKEN_EGGS_PENALTY, BROKEN_EGGS_TIME)
+    ]
+
+    chef1 = Chef(1, CHEF1_START_COL, CHEF1_START_ROW)
+    chef2 = Chef(2, CHEF2_START_COL, CHEF2_START_ROW, "up")
+
+    kitchen = Kitchen(LAYOUT_LEVEL, chef1, chef2, recipes)
+    service_board = ServiceBoard(recipes)
+    game = Game(service_board, kitchen)
+
+    pyxel.run(game.update, game.draw)
