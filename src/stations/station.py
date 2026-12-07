@@ -22,3 +22,10 @@ class Station:
     @column.setter
     def column(self, value):
         self.__column = value
+    #V#What happens when a chef presses the action key facing this station. By default nothing
+    def interact(self, chef):
+        pass
+
+    #Draws what the station holds on top of its tile. By default it holds nothing
+    def draw(self, px_x, px_y):
+        pass

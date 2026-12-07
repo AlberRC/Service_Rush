@@ -5,6 +5,9 @@ from match.dish import Dish
 
 class Chef:
     VALID_DIRECTIONS = ("up", "down", "left", "right")
+    #How the (row, column) changes when the chef looks or moves in each direction
+    DIRECTION_OFFSETS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
+
     def __init__(self, chef_id: int, x: int, y: int, facing: str = "down"):
         self.__chef_id = chef_id
         self.__x = x
@@ -56,6 +59,15 @@ class Chef:
         if value not in self.VALID_DIRECTIONS:
             raise ValueError("Invalid direction.")
         self.__facing = value
+
+    #Returns the (row, column) of the tile next to the chef in a direction
+    def tile_in_direction(self, direction: str):
+        row_offset, column_offset = self.DIRECTION_OFFSETS[direction]
+        return self.__y + row_offset, self.__x + column_offset
+
+    #Returns the (row, column) of the tile the chef is facing
+    def facing_tile(self):
+        return self.tile_in_direction(self.facing)
 
     def draw(self):
         px_x = self.x * TILE_SIZE

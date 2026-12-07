@@ -17,3 +17,21 @@ class DishSurface(Station):
     @property
     def is_empty(self):
         return self.content is None
+
+    #Empty-handed chef: picks up the dish. Chef with a dish: leaves it if the surface is free,
+    #or empties its ingredients into the dish that is already there
+    def interact(self, chef):
+        dish = chef.held_dish
+        if dish is None and not self.is_empty:
+            chef.held_dish = self.content
+            self.content = None
+        elif dish is not None and self.is_empty:
+            self.content = dish
+            chef.held_dish = None
+        elif dish is not None:
+            dish.pour_into(self.content)
+
+    #Draws the dish that is on the surface
+    def draw(self, px_x, px_y):
+        if self.content is not None:
+            self.content.draw(px_x, px_y)

@@ -16,7 +16,7 @@ if __name__ == "__main__":
 
     recipes = [
         Recipe("gazpacho", ["tomato", "onion"], "blender", GAZPACHO_POINTS, GAZPACHO_PENALTY, GAZPACHO_TIME),
-        Recipe("spanish omelette", ["potato", "egg"], "pan", OMELETTE_POINTS, OMELETTE_PENALTY, OMELETTE_TIME),
+        Recipe("spanish omelette", ["potato", "egg","onion"], "pan", OMELETTE_POINTS, OMELETTE_PENALTY, OMELETTE_TIME),
         Recipe("broken eggs with chorizo", ["potato", "chorizo", "egg"], "pan", BROKEN_EGGS_POINTS, BROKEN_EGGS_PENALTY, BROKEN_EGGS_TIME)
     ]
 

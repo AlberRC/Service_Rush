@@ -1,8 +1,8 @@
 import pyxel
 from constants.constants import (DRAWER_NAMES, SERVICE_BOARD_HEIGHT, GRID_ROWS,
                                  GRID_COLS, TILE_SIZE, TILE_SPRITES, SPRITE_BANK,
-                                 DISH_SPRITES, COLOR_TRANSPARENT, INGREDIENT_SPRITES,
-                                 WALKABLE_TILE, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES)
+                                 COLOR_TRANSPARENT, WALKABLE_TILE,
+                                 MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES)
 from stations.drawer import Drawer
 from stations.chopping_board import ChoppingBoard
 from stations.equipment import Equipment
@@ -10,37 +10,6 @@ from stations.dish_surface import DishSurface
 from stations.delivery_counter import DeliveryCounter
 from stations.dish_stack import DishStack
 from stations.bin import Bin
-
-
-#Returns the station that matches a tile name, or None if the tile has no station
-def create_station(name: str, row: int, column: int):
-    if name in DRAWER_NAMES:
-        return Drawer(row, column, name)
-    if name == "board":
-        return ChoppingBoard(row, column)
-    if name == "blender" or name == "pan":
-        return Equipment(row, column, name)
-    if name == "worktop" or name == "pass":
-        return DishSurface(row, column)
-    if name == "serve":
-        return DeliveryCounter(row, column)
-    if name == "plates":
-        return DishStack(row, column)
-    if name == "bin":
-        return Bin(row, column)
-    return None
-
-def draw_station(station, px_x, px_y):
-    if type(station) == DishSurface and station.content is not None:
-        station.content.draw(px_x, px_y)
-    elif type(station) == Equipment and station.preparation is not None:
-        u, v = DISH_SPRITES[station.preparation]
-        pyxel.blt(px_x, px_y, SPRITE_BANK, u, v, TILE_SIZE, TILE_SIZE, COLOR_TRANSPARENT)
-    elif ((type(station) == ChoppingBoard or type(station) == Equipment) and (
-        len(station.ingredients) > 0)):
-        for ingredient in station.ingredients:
-            u, v = INGREDIENT_SPRITES[ingredient.name][ingredient.state]
-            pyxel.blt(px_x, px_y, SPRITE_BANK, u, v, TILE_SIZE, TILE_SIZE, COLOR_TRANSPARENT)
 
 
 #Kitchen of the game, it groups the layout, the stations, the two chefs, and the available recipes
@@ -81,8 +50,26 @@ class Kitchen:
             station_row = []
             for column in range(len(self.__layout[row])):
                 name = self.__layout[row][column]
-                station_row.append(create_station(name, row, column))
+                station_row.append(self.create_station(name, row, column))
             self.__stations.append(station_row)
+
+    #Returns the station that matches a tile name, or None if the tile has no station
+    def create_station(self, name: str, row: int, column: int):
+        if name in DRAWER_NAMES:
+            return Drawer(row, column, name)
+        if name == "board":
+            return ChoppingBoard(row, column)
+        if name == "blender" or name == "pan":
+            return Equipment(row, column, name, self.__recipes)
+        if name == "worktop" or name == "pass":
+            return DishSurface(row, column)
+        if name == "serve":
+            return DeliveryCounter(row, column)
+        if name == "plates":
+            return DishStack(row, column)
+        if name == "bin":
+            return Bin(row, column)
+        return None
 
     #Returns the station at a tile, or None if it is floor, wall or outside the grid
     def get_station(self, row: int, column: int):
@@ -102,8 +89,10 @@ class Kitchen:
                 u, v = TILE_SPRITES[tile_name]
                 pyxel.blt(px_x, px_y, SPRITE_BANK, u, v, TILE_SIZE, TILE_SIZE, COLOR_TRANSPARENT)
 
+                #Each station draws what it holds on top of its tile
                 station = self.get_station(row, col)
-                draw_station(station, px_x, px_y)
+                if station is not None:
+                    station.draw(px_x, px_y)
 
         self.__chef1.draw()
         self.__chef2.draw()
@@ -115,17 +104,7 @@ class Kitchen:
 
     def move_chef(self, chef, direction):
         chef.facing = direction
-        target_row = chef.y
-        target_col = chef.x
-
-        if direction == "up":
-            target_row = target_row - 1
-        elif direction == "down":
-            target_row = target_row + 1
-        elif direction == "left":
-            target_col = target_col - 1
-        elif direction == "right":
-            target_col = target_col + 1
+        target_row, target_col = chef.tile_in_direction(direction)
 
         if self.is_walkable(target_row, target_col):
             chef.y = target_row
@@ -141,8 +120,22 @@ class Kitchen:
         elif pyxel.btnp(right_key, MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES):
             self.move_chef(chef, "right")
 
+    #Returns the station the chef is facing, or None if there is no station there
+    def facing_station(self, chef):
+        row, column = chef.facing_tile()
+        return self.get_station(row, column)
+
+    #When the action key is pressed, the station that the chef is facing reacts
+    def chef_action(self, chef, action_key):
+        if pyxel.btnp(action_key):
+            station = self.facing_station(chef)
+            if station is not None:
+                station.interact(chef)
+
     def update(self):
         #Chef 1
         self.chef_movement(self.chef1, pyxel.KEY_W, pyxel.KEY_S, pyxel.KEY_A, pyxel.KEY_D)
+        self.chef_action(self.chef1, pyxel.KEY_LSHIFT)
         #Chef 2
         self.chef_movement(self.chef2, pyxel.KEY_UP, pyxel.KEY_DOWN, pyxel.KEY_LEFT, pyxel.KEY_RIGHT)
+        self.chef_action(self.chef2, pyxel.KEY_RSHIFT)
