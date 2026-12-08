@@ -5,7 +5,7 @@ from constants.constants import (MATCH_DURATION_FRAMES, FPS, SCREEN_WIDTH, SERVI
 #Board that keeps the state of the match, with orders waiting, score, failures, level, and remaining time
 class ServiceBoard:
     def __init__(self, recipes):
-        self.__recipes = recipes
+        self.__recipes = recipes[:]
         self.__orders = []
         self.__score = 0
         self.__failures = 0
@@ -14,11 +14,12 @@ class ServiceBoard:
 
     @property
     def recipes(self):
-        return self.__recipes
+        return self.__recipes[:]
 
+    # Returns a copy of the orders list to avoid aliasing
     @property
     def orders(self):
-        return self.__orders
+        return self.__orders[:]
 
     @property
     def score(self):
@@ -27,6 +28,8 @@ class ServiceBoard:
     @score.setter
     def score(self, value):
         self.__score = value
+        if self.__score < 0:
+            self.__score = 0
 
     @property
     def failures(self):
@@ -34,7 +37,10 @@ class ServiceBoard:
 
     @failures.setter
     def failures(self, value):
-        self.__failures = value
+        if 0 <= value <= MAX_FAILURES:
+            self.__failures = value
+        else:
+            raise ValueError(f"Failures should be between 0 and {MAX_FAILURES}.")
 
     @property
     def level(self):
@@ -42,8 +48,10 @@ class ServiceBoard:
 
     @level.setter
     def level(self, value):
-        self.__level = value
-
+        if value >= 1:
+            self.__level = value
+        else:
+            raise ValueError("The level has to be at least 1.")
     @property
     def service_frames(self):
         return self.__service_frames
@@ -51,8 +59,10 @@ class ServiceBoard:
     @service_frames.setter
     def service_frames(self, value):
         self.__service_frames = value
+        if self.__service_frames < 0:
+            self.__service_frames = 0
 
-#Seconds left until the service ends (the board counts frames, 30 frames = 1 second)
+    #Seconds left until the service ends (the board counts frames, 30 frames = 1 second)
     @property
     def remaining_seconds(self):
         return max(0, self.__service_frames) // FPS

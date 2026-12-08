@@ -1,8 +1,10 @@
 import pyxel
 from constants.constants import (DRAWER_NAMES, SERVICE_BOARD_HEIGHT, GRID_ROWS,
                                  GRID_COLS, TILE_SIZE, TILE_SPRITES, SPRITE_BANK,
-                                 COLOR_TRANSPARENT, WALKABLE_TILE,
-                                 MOVE_HOLD_FRAMES, MOVE_REPEAT_FRAMES)
+                                 COLOR_TRANSPARENT, WALKABLE_TILE, MOVE_HOLD_FRAMES,
+                                 MOVE_REPEAT_FRAMES, CHEF1_UP, CHEF1_DOWN, CHEF1_RIGHT,
+                                 CHEF1_LEFT, CHEF2_UP, CHEF2_DOWN, CHEF2_RIGHT, CHEF2_LEFT,
+                                 CHEF1_ACTION, CHEF2_ACTION)
 from stations.drawer import Drawer
 from stations.chopping_board import ChoppingBoard
 from stations.equipment import Equipment
@@ -16,24 +18,29 @@ from stations.bin import Bin
 class Kitchen:
     def __init__(self, layout, chef1, chef2, recipes):
         self.__layout = layout
-        self.__recipes = recipes
+        self.__recipes = recipes[:]
         self.__chef1 = chef1
         self.__chef2 = chef2
         #Grid with the same size as the layout, it holds a station object or None (floor and wall)
         self.__stations = []
         self.build_stations()
 
+    #Returns a deep copy of the layout grid to avoid aliasing
     @property
     def layout(self):
-        return self.__layout
+        layout_copy = []
+        for row in self.__layout:
+            layout_copy.append(row[:])
+        return layout_copy
 
     @property
     def stations(self):
         return self.__stations
 
+    #Returns a copy of the recipes list to avoid aliasing
     @property
     def recipes(self):
-        return self.__recipes
+        return self.__recipes[:]
 
     @property
     def chef1(self):
@@ -134,8 +141,8 @@ class Kitchen:
 
     def update(self):
         #Chef 1
-        self.chef_movement(self.chef1, pyxel.KEY_W, pyxel.KEY_S, pyxel.KEY_A, pyxel.KEY_D)
-        self.chef_action(self.chef1, pyxel.KEY_LSHIFT)
+        self.chef_movement(self.chef1, CHEF1_UP, CHEF1_DOWN, CHEF1_LEFT, CHEF1_RIGHT)
+        self.chef_action(self.chef1, CHEF1_ACTION)
         #Chef 2
-        self.chef_movement(self.chef2, pyxel.KEY_UP, pyxel.KEY_DOWN, pyxel.KEY_LEFT, pyxel.KEY_RIGHT)
-        self.chef_action(self.chef2, pyxel.KEY_RSHIFT)
+        self.chef_movement(self.chef2, CHEF2_UP, CHEF2_DOWN, CHEF2_LEFT, CHEF2_RIGHT)
+        self.chef_action(self.chef2, CHEF2_ACTION)
