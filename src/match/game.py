@@ -44,8 +44,6 @@ class Game:
 
         if self.service_board.is_game_over:
             pyxel.text(END_BOX_X + 38, END_BOX_Y + 10, "GAME OVER", COLOR_RED)
-        else:
-            pyxel.text(END_BOX_X + 42, END_BOX_Y + 10, "TIME UP", COLOR_WHITE)
 
         pyxel.text(END_BOX_X + 24, END_BOX_Y + 24,
                    "FINAL SCORE: " + str(self.service_board.score), COLOR_WHITE)
