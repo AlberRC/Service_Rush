@@ -1,31 +1,34 @@
-#Base class for every station of the kitchen. A station is located by its row and column
+from constants.constants import GRID_ROWS, GRID_COLS
+
+
+#Base superclass for all fixed stations located on the kitchen grid
 class Station:
-    def __init__(self, row, column):
-        #Private attributes are created here, and then filled using the setters below
-        self.__row = None
-        self.__column = None
-        self.row = row
-        self.column = column
+    def __init__(self, row: int, column: int):
+        if type(row) is not int:
+            raise TypeError("Row has to be an integer.")
+        if row < 0 or row >= GRID_ROWS:
+            raise ValueError("Row out of kitchen bounds.")
+
+        if type(column) is not int:
+            raise TypeError("Column has to be an integer.")
+        if column < 0 or column >= GRID_COLS:
+            raise ValueError("Column out of kitchen bounds.")
+
+        self.__row = row
+        self.__column = column
 
     @property
     def row(self):
         return self.__row
 
-    @row.setter
-    def row(self, value):
-        self.__row = value
-
     @property
     def column(self):
         return self.__column
 
-    @column.setter
-    def column(self, value):
-        self.__column = value
-    #V#What happens when a chef presses the action key facing this station. By default nothing
+    #Handles chef interaction when facing this station
     def interact(self, chef):
         pass
 
-    #Draws what the station holds on top of its tile. By default it holds nothing
+    #Renders station contents on top of the tile
     def draw(self, px_x, px_y):
         pass

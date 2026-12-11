@@ -1,23 +1,24 @@
 import pyxel
-from constants.constants import (DISH_SPRITES, INGREDIENT_SPRITES, SPRITE_BANK, TILE_SIZE, COLOR_TRANSPARENT)
+from constants.constants import (DISH_SPRITES, INGREDIENT_SPRITES, SPRITE_BANK,
+                                 TILE_SIZE, COLOR_TRANSPARENT)
 
-#Dish, that holds a list of ingredients and, once prepared, the preparation it became
+#Plate that holds ingredients or a finished preparation
 class Dish:
-    #All the possible preparations
     VALID_PREPARATIONS = (
         "gazpacho",
         "spanish omelette",
         "broken eggs with chorizo",
-        "ruined"
+        "ruined",
     )
 
     def __init__(self):
         self.__ingredients = []
         self.__preparation = None
 
+    #Returns copy of the ingredients on the dish to avoid aliasing
     @property
     def ingredients(self):
-        return list(self.__ingredients)
+        return self.__ingredients[:]
 
     @property
     def preparation(self):
@@ -25,26 +26,28 @@ class Dish:
 
     @preparation.setter
     def preparation(self, value: str):
+        if value is not None and type(value) is not str:
+            raise TypeError("Preparation has to be a string or None.")
         if value is not None and value not in self.VALID_PREPARATIONS:
             raise ValueError("Invalid preparation.")
         self.__preparation = value
 
-    #A dish is empty is it has no ingredients, and you are not preparing anything
+    #True when the dish has neither ingredients nor a cooked preparation
     @property
     def is_empty(self):
         return len(self.__ingredients) == 0 and self.__preparation is None
 
-    #A dish is ready to serve it has prepared something and the dish is not ruined
+    #True when the dish holds a valid preparation ready for delivery
     @property
     def is_ready_to_serve(self):
         return self.__preparation is not None and self.__preparation != "ruined"
 
-    #A dish has ingredients when there is at least one on it (a prepared dish has none)
+    #True when at least one ingredient is on the dish
     @property
     def has_ingredients(self):
         return len(self.__ingredients) > 0
 
-    #Adds a list of ingredients. It is not possible if the dish already holds a preparation
+    #Appends a list of ingredients if the dish does not already hold a preparation
     def add_ingredients(self, ingredients) -> bool:
         if self.__preparation is not None:
             return False
@@ -52,30 +55,30 @@ class Dish:
             self.__ingredients.append(ingredient)
         return True
 
-    #Adds one ingredient. It is not possible if the dish already holds a preparation
+    #Appends a single ingredient to the dish
     def add_ingredient(self, ingredient) -> bool:
         return self.add_ingredients([ingredient])
 
-    #Takes all the ingredients out of the dish and returns them
+    #Removes and returns all ingredients currently on the dish
     def take_ingredients(self):
-        ingredients = list(self.__ingredients)
+        ingredients = self.__ingredients[:]
         self.__ingredients = []
         return ingredients
 
-    #Empties the ingredients of this dish into another dish. Dishes with a preparation cannot be mixed
+    #Transfers all ingredients into another dish
     def pour_into(self, other) -> bool:
         if self.__preparation is not None or other.preparation is not None:
             return False
         return other.add_ingredients(self.take_ingredients())
 
+    #Draws the plate and any ingredients resting on top
     def draw(self, px_x, px_y):
         if self.preparation is not None:
-            u, v  = DISH_SPRITES[self.preparation]
+            u, v = DISH_SPRITES[self.preparation]
         else:
             u, v = DISH_SPRITES["empty"]
         pyxel.blt(px_x, px_y, SPRITE_BANK, u, v, TILE_SIZE, TILE_SIZE, COLOR_TRANSPARENT)
 
-        #The ingredients on the dish are drawn on top of it
         for ingredient in self.__ingredients:
             u, v = INGREDIENT_SPRITES[ingredient.name][ingredient.state]
             pyxel.blt(px_x, px_y, SPRITE_BANK, u, v, TILE_SIZE, TILE_SIZE, COLOR_TRANSPARENT)

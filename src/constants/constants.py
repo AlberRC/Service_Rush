@@ -1,22 +1,23 @@
 import pyxel
 
+#Screen, HUD, and grid dimensions
 FPS = 30
 TILE_SIZE = 16
 SCREEN_WIDTH = 192
 SCREEN_HEIGHT = 176
 SERVICE_BOARD_HEIGHT = 32
-
 GRID_ROWS = 9
 GRID_COLS = 12
 
-MATCH_DURATION_SECONDS = 180
-MATCH_DURATION_FRAMES = MATCH_DURATION_SECONDS * FPS
+#Match rules, order generation, and scoring
 FIRST_ORDER_FRAMES = 3 * FPS
+ORDER_INTERVAL_FRAMES = 15 * FPS
 MAX_WAITING_ORDERS = 3
 MAX_FAILURES = 3
 BASE_LEVEL_ORDERS = 4
+WRONG_DISH_PENALTY = 5
 
-#The duration of each order is determined by each kind of dish
+#Recipe points, penalties, and time limits (in seconds)
 GAZPACHO_POINTS = 10
 GAZPACHO_PENALTY = 5
 GAZPACHO_TIME = 48
@@ -29,6 +30,7 @@ BROKEN_EGGS_POINTS = 12
 BROKEN_EGGS_PENALTY = 6
 BROKEN_EGGS_TIME = 60
 
+#Kitchen map layout
 LAYOUT_LEVEL = [
     ["onion", "egg", "chorizo", "worktop", "board", "worktop", "blender", "worktop", "worktop", "worktop", "worktop", "serve"],
     ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"],
@@ -42,19 +44,41 @@ LAYOUT_LEVEL = [
 ]
 
 DRAWER_NAMES = ("onion", "egg", "chorizo", "tomato", "potato")
+WALKABLE_TILE = "floor"
 
+#Chef starting positions, movement repeat rate, and key bindings
 CHEF1_START_ROW = 2
 CHEF1_START_COL = 5
 CHEF2_START_ROW = 6
 CHEF2_START_COL = 5
 
-COLOR_BLACK = 0
-COLOR_WHITE = 7
-COLOR_TRANSPARENT = 11
-TICKET_WIDTH = 40
-SCORE_WIDTH = 72
+MOVE_HOLD_FRAMES = 6
+MOVE_REPEAT_FRAMES = 4
 
-#The sprites that are on the first page of the .pyxres
+CHEF1_UP = pyxel.KEY_W
+CHEF1_DOWN = pyxel.KEY_S
+CHEF1_LEFT = pyxel.KEY_A
+CHEF1_RIGHT = pyxel.KEY_D
+CHEF1_ACTION = pyxel.KEY_LSHIFT
+
+CHEF2_UP = pyxel.KEY_UP
+CHEF2_DOWN = pyxel.KEY_DOWN
+CHEF2_LEFT = pyxel.KEY_LEFT
+CHEF2_RIGHT = pyxel.KEY_RIGHT
+CHEF2_ACTION = pyxel.KEY_RSHIFT
+
+#Pyxel palette color indices
+COLOR_BLACK = 0
+COLOR_GREY = 6
+COLOR_WHITE = 7
+COLOR_RED = 8
+COLOR_ORANGE = 9
+COLOR_YELLOW = 10
+COLOR_GREEN = 11
+COLOR_TRANSPARENT = 11
+COLOR_LIGHT_BLUE = 12
+
+#Sprite sheet coordinates
 SPRITE_BANK = 0
 
 TILE_SPRITES = {
@@ -79,7 +103,7 @@ TILE_SPRITES = {
 
 EQUIPMENT_WORKING_SPRITES = {
     "blender": (144, 16),
-    "pan": (160, 16)
+    "pan": (160, 16),
 }
 
 CHEF_SPRITES = {
@@ -116,18 +140,42 @@ ICON_SPRITES = {
     "heart_empty": (48, 80),
 }
 
-MOVE_HOLD_FRAMES = 6
-MOVE_REPEAT_FRAMES = 4
-WALKABLE_TILE = "floor"
+#Order ticket card layout
+TICKET_WIDTH = 40
+CARD_WIDTH = 38
+CARD_TOP_HEIGHT = 12
+CARD_BOTTOM_HEIGHT = 20
+BAR_WIDTH = 34
+BAR_HEIGHT = 2
+CARD_DISH_X = 11
+CARD_DISH_Y = 0
+CARD_ING_STEP_X = 10
+CARD_ING_Y = 10
+CARD_CIRCLE_OFFSET_X = 8
+CARD_CIRCLE_OFFSET_Y = 8
+CARD_CIRCLE_RADIUS = 4
+CARD_EQUIP_X = 13
+CARD_EQUIP_Y = 23
+CARD_EQUIP_SRC_OFFSET = 2
+CARD_EQUIP_WIDTH = 13
+CARD_EQUIP_HEIGHT = 8
 
-CHEF1_UP = pyxel.KEY_W
-CHEF1_DOWN = pyxel.KEY_S
-CHEF1_LEFT = pyxel.KEY_A
-CHEF1_RIGHT = pyxel.KEY_D
-CHEF1_ACTION = pyxel.KEY_LSHIFT
+#Top-right HUD layout (lives, level, score, and timer)
+HUD_TOP_Y = 0
+HUD_BOTTOM_Y = 16
+HUD_HEART_START_X = 121
+HUD_HEART_STEP_X = 13
+HUD_STAR_X = 164
+HUD_LEVEL_X = 181
+HUD_LEVEL_Y = 5
+HUD_COIN_X = 121
+HUD_SCORE_X = 138
+HUD_CLOCK_X = 156
+HUD_TIME_X = 173
+HUD_TEXT_BOTTOM_Y = 21
 
-CHEF2_UP = pyxel.KEY_UP
-CHEF2_DOWN = pyxel.KEY_DOWN
-CHEF2_LEFT = pyxel.KEY_LEFT
-CHEF2_RIGHT = pyxel.KEY_RIGHT
-CHEF2_ACTION = pyxel.KEY_RSHIFT
+#Game-over banner layout
+END_BOX_X = 36
+END_BOX_Y = 84
+END_BOX_WIDTH = 120
+END_BOX_HEIGHT = 40

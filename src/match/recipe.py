@@ -1,8 +1,47 @@
+from match.ingredient import Ingredient
+
+#Recipe template with required ingredients, equipment, scoring, and time limit
 class Recipe:
+    VALID_EQUIPMENT = ("blender", "pan")
+
     def __init__(self, name: str, ingredients: list, equipment: str,
                  points: int, penalty: int, time_limit: int):
+        if type(name) is not str:
+            raise TypeError("Recipe name must be a string.")
+        if len(name) == 0:
+            raise ValueError("Recipe name cannot be empty.")
+
+        if type(ingredients) is not list:
+            raise TypeError("Ingredients must be a list.")
+        if len(ingredients) == 0:
+            raise ValueError("Ingredients list cannot be empty.")
+        for ing_name in ingredients:
+            if type(ing_name) is not str or ing_name not in Ingredient.VALID_NAMES:
+                raise ValueError("Invalid ingredient name in recipe.")
+
+        if type(equipment) is not str:
+            raise TypeError("Equipment must be a string.")
+        if equipment not in self.VALID_EQUIPMENT:
+            raise ValueError("Invalid equipment type.")
+
+        if type(points) is not int:
+            raise TypeError("Points must be an integer.")
+        if points <= 0:
+            raise ValueError("Points must be greater than 0.")
+
+        if type(penalty) is not int:
+            raise TypeError("Penalty must be an integer.")
+        if penalty < 0:
+            raise ValueError("Penalty cannot be negative.")
+
+        if type(time_limit) is not int:
+            raise TypeError("Time limit must be an integer.")
+        if time_limit <= 0:
+            raise ValueError("Time limit must be greater than 0.")
+
         self.__name = name
-        self.__ingredients = list(ingredients)
+        #Store a copy via slicing to prevent external aliasing
+        self.__ingredients = ingredients[:]
         self.__equipment = equipment
         self.__points = points
         self.__penalty = penalty
@@ -12,9 +51,10 @@ class Recipe:
     def name(self):
         return self.__name
 
+    #Returns a copy of the required ingredient names to avoid aliasing
     @property
     def ingredients(self):
-        return list(self.__ingredients)
+        return self.__ingredients[:]
 
     @property
     def equipment(self):
@@ -32,15 +72,15 @@ class Recipe:
     def time_limit(self):
         return self.__time_limit
 
-    #Checks if some ingredients and a type of equipment make exactly this recipe:
-    #same equipment, same ingredients (nothing missing or extra) and all of them ready
+    #True if the given equipment and ready ingredients match this exact recipe
     def matches(self, ingredients, equipment_type: str) -> bool:
         if equipment_type != self.__equipment:
             return False
-        names = sorted(ingredient.name for ingredient in ingredients)
-        if names != sorted(self.__ingredients):
-            return False
+
+        given_names = []
         for ingredient in ingredients:
             if not ingredient.is_ready:
                 return False
-        return True
+            given_names.append(ingredient.name)
+
+        return sorted(given_names) == sorted(self.__ingredients)

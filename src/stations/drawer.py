@@ -1,22 +1,21 @@
 from match.ingredient import Ingredient
 from stations.station import Station
 
-#Station a specific kind of ingredient, depending on the name given when created
+#Ingredient drawer station providing an unlimited supply of one raw ingredient
 class Drawer(Station):
-    def __init__(self, row, column, ingredient_name):
+    def __init__(self, row: int, column: int, ingredient_name: str):
         super().__init__(row, column)
-        self.__ingredient_name = None
-        self.ingredient_name = ingredient_name
+        if type(ingredient_name) is not str:
+            raise TypeError("Ingredient name must be a string.")
+        if ingredient_name not in Ingredient.VALID_NAMES:
+            raise ValueError("Invalid drawer ingredient name.")
+        self.__ingredient_name = ingredient_name
 
     @property
     def ingredient_name(self):
         return self.__ingredient_name
 
-    @ingredient_name.setter
-    def ingredient_name(self, value):
-        self.__ingredient_name = value
-
-    #A chef with a dish gets a new raw ingredient of this drawer in the dish
+    #Adds a new raw ingredient from this drawer if the chef is holding a dish
     def interact(self, chef):
         if chef.held_dish is not None:
             chef.held_dish.add_ingredient(Ingredient(self.ingredient_name))

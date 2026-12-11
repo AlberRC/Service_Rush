@@ -1,15 +1,16 @@
 from stations.ingredient_processor import IngredientProcessor
+
+#Station where chefs place raw ingredients to chop them before cooking
 class ChoppingBoard(IngredientProcessor):
-    def __init__(self, row, column):
+    def __init__(self, row: int, column: int):
         super().__init__(row, column)
 
-    #Chops all the ingredients on the board that can be chopped
+    #Chops all choppable ingredients currently placed on the board
     def chop(self):
         for ingredient in self.ingredients:
             ingredient.chop()
 
-    #A dish with ingredients leaves them on an empty board and they are chopped.
-    #An empty dish takes out what is on the board
+    #Places and chops a dish's ingredients on an empty board, or collects them onto an empty dish
     def interact(self, chef):
         dish = chef.held_dish
         if dish is None:

@@ -1,18 +1,21 @@
-#Ingredient, with a name, a state, and whether it has been cooked or not
+#Ingredient entity with a name, processing state, and cooked status
 class Ingredient:
-    #Name of the ingredients
     VALID_NAMES = ("tomato", "potato", "onion", "chorizo", "egg")
-    #Name of the states of the ingredients
     VALID_STATES = ("raw", "chopped", "blended")
-    #Ingredients that have to be chopped before they can be used in a recipe (the egg goes whole)
+    #Ingredients that must be chopped before cooking
     CHOPPABLE_NAMES = ("tomato", "potato", "onion", "chorizo")
 
     def __init__(self, name: str, state: str = "raw", cooked: bool = False):
+        if type(name) is not str:
+            raise TypeError("Ingredient name must be a string.")
         if name not in self.VALID_NAMES:
-            raise ValueError("Invalid ingredient name")
+            raise ValueError("Invalid ingredient name.")
+
         self.__name = name
         self.__state = None
         self.__cooked = None
+
+        #Validate initial state through setters
         self.state = state
         self.cooked = cooked
 
@@ -26,7 +29,9 @@ class Ingredient:
 
     @state.setter
     def state(self, value: str):
-        if type(value) != str or value not in self.VALID_STATES:
+        if type(value) is not str:
+            raise TypeError("Ingredient state has to be a string.")
+        if value not in self.VALID_STATES:
             raise ValueError("Invalid ingredient state.")
         self.__state = value
 
@@ -36,21 +41,21 @@ class Ingredient:
 
     @cooked.setter
     def cooked(self, value: bool):
-        if type(value) != bool:
-            raise ValueError("Cooked has to be a boolean.")
+        if type(value) is not bool:
+            raise TypeError("Cooked status has to be a boolean.")
         self.__cooked = value
 
-    #An ingredient can be chopped if it is one of the choppable ones
+    #True if this ingredient can be cut on a chopping board
     @property
     def is_choppable(self):
         return self.__name in self.CHOPPABLE_NAMES
 
-    #An ingredient is ready for a recipe if it is chopped, or if it does not need to be chopped
+    #True when the ingredient is ready to enter cooking equipment
     @property
     def is_ready(self):
         return not self.is_choppable or self.__state == "chopped"
 
-    #Chops the ingredient. Only a raw ingredient that can be chopped changes
+    #Chops the ingredient if it is raw and choppable
     def chop(self):
         if self.is_choppable and self.__state == "raw":
             self.state = "chopped"

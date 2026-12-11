@@ -1,8 +1,10 @@
 from stations.station import Station
+from match.dish import Dish
 
-#Station where a dish can be left, and it can hold at most one dish at a time.
+
+#Worktop or pass counter station capable of holding at most one dish at a time
 class DishSurface(Station):
-    def __init__(self, row, column):
+    def __init__(self, row: int, column: int):
         super().__init__(row, column)
         self.__content = None
 
@@ -10,16 +12,19 @@ class DishSurface(Station):
     def content(self):
         return self.__content
 
+    #Validates that the surface holds either None or a Dish instance
     @content.setter
     def content(self, value):
+        if value is not None and not isinstance(value, Dish):
+            raise TypeError("Surface content must be a Dish or None.")
         self.__content = value
 
+    #True when no dish is currently resting on this surface
     @property
     def is_empty(self):
-        return self.content is None
+        return self.__content is None
 
-    #Empty-handed chef: picks up the dish. Chef with a dish: leaves it if the surface is free,
-    #or empties its ingredients into the dish that is already there
+    #Picks up, places, or pours ingredients between the chef's dish and the surface dish
     def interact(self, chef):
         dish = chef.held_dish
         if dish is None and not self.is_empty:
@@ -31,7 +36,7 @@ class DishSurface(Station):
         elif dish is not None:
             dish.pour_into(self.content)
 
-    #Draws the dish that is on the surface
+    #Draws the dish currently resting on the surface, if any
     def draw(self, px_x, px_y):
         if self.content is not None:
             self.content.draw(px_x, px_y)
