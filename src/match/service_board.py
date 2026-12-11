@@ -119,11 +119,13 @@ class ServiceBoard:
                 remaining_orders.append(order)
         self.__orders = remaining_orders
 
-    #Spawns a new random order when the spawn timer expires and capacity allows
+    #Spawns a new random order when the spawn timer expires
     def spawn_orders(self):
-        if self.__orders_spawned < self.level_target and len(self.__orders) < MAX_WAITING_ORDERS:
-            self.__spawn_timer -= 1
-            if self.__spawn_timer <= 0:
+        if self.__orders_spawned < self.level_target:
+            if self.__spawn_timer > 0:
+                self.__spawn_timer -= 1
+
+            if self.__spawn_timer <= 0 and len(self.__orders) < MAX_WAITING_ORDERS:
                 random_recipe = random.choice(self.__recipes)
                 self.__orders.append(Order(random_recipe))
                 self.__orders_spawned += 1
