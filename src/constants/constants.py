@@ -30,6 +30,12 @@ BROKEN_EGGS_POINTS = 12
 BROKEN_EGGS_PENALTY = 6
 BROKEN_EGGS_TIME = 45
 
+#Names and states of each ingredient
+VALID_NAMES = ("tomato", "potato", "onion", "chorizo", "egg")
+VALID_STATES = ("raw", "chopped", "blended")
+#Ingredients that must be chopped before cooking
+CHOPPABLE_NAMES = ("tomato", "potato", "onion", "chorizo")
+
 #Kitchen map layout
 LAYOUT_LEVEL = [
     ["onion", "egg", "chorizo", "worktop", "board", "worktop", "blender", "worktop", "worktop", "worktop", "worktop", "serve"],

@@ -1,14 +1,11 @@
+from constants.constants import (VALID_NAMES, VALID_STATES, CHOPPABLE_NAMES)
+
 #Ingredient entity with a name, processing state, and cooked status
 class Ingredient:
-    VALID_NAMES = ("tomato", "potato", "onion", "chorizo", "egg")
-    VALID_STATES = ("raw", "chopped", "blended")
-    #Ingredients that must be chopped before cooking
-    CHOPPABLE_NAMES = ("tomato", "potato", "onion", "chorizo")
-
     def __init__(self, name: str, state: str = "raw", cooked: bool = False):
         if type(name) is not str:
             raise TypeError("Ingredient name must be a string.")
-        if name not in self.VALID_NAMES:
+        if name not in VALID_NAMES:
             raise ValueError("Invalid ingredient name.")
 
         self.__name = name
@@ -31,7 +28,7 @@ class Ingredient:
     def state(self, value: str):
         if type(value) is not str:
             raise TypeError("Ingredient state has to be a string.")
-        if value not in self.VALID_STATES:
+        if value not in VALID_STATES:
             raise ValueError("Invalid ingredient state.")
         self.__state = value
 
@@ -48,7 +45,7 @@ class Ingredient:
     #True if this ingredient can be cut on a chopping board
     @property
     def is_choppable(self):
-        return self.__name in self.CHOPPABLE_NAMES
+        return self.__name in CHOPPABLE_NAMES
 
     #True when the ingredient is ready to enter cooking equipment
     @property
