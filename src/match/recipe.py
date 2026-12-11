@@ -1,4 +1,4 @@
-from match.ingredient import Ingredient
+from constants.constants import VALID_NAMES
 
 #Recipe template with required ingredients, equipment, scoring, and time limit
 class Recipe:
@@ -16,7 +16,7 @@ class Recipe:
         if len(ingredients) == 0:
             raise ValueError("Ingredients list cannot be empty.")
         for ing_name in ingredients:
-            if type(ing_name) is not str or ing_name not in Ingredient.VALID_NAMES:
+            if type(ing_name) is not str or ing_name not in VALID_NAMES:
                 raise ValueError("Invalid ingredient name in recipe.")
 
         if type(equipment) is not str:

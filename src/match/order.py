@@ -1,16 +1,14 @@
 import pyxel
 from match.recipe import Recipe
-from match.ingredient import Ingredient
-from constants.constants import (FPS, DISH_SPRITES, INGREDIENT_SPRITES, TILE_SPRITES,
-                                 SPRITE_BANK, TILE_SIZE, COLOR_TRANSPARENT, COLOR_WHITE,
-                                 COLOR_GREY, COLOR_GREEN, COLOR_ORANGE, COLOR_RED,
-                                 COLOR_LIGHT_BLUE, CARD_WIDTH, CARD_TOP_HEIGHT,
-                                 CARD_BOTTOM_HEIGHT, BAR_WIDTH, BAR_HEIGHT,
-                                 CARD_DISH_X, CARD_DISH_Y, CARD_ING_STEP_X,
-                                 CARD_ING_Y, CARD_CIRCLE_OFFSET_X,
-                                 CARD_CIRCLE_OFFSET_Y, CARD_CIRCLE_RADIUS,
-                                 CARD_EQUIP_X, CARD_EQUIP_Y, CARD_EQUIP_SRC_OFFSET,
-                                 CARD_EQUIP_WIDTH, CARD_EQUIP_HEIGHT)
+from constants.constants import (FPS, CHOPPABLE_NAMES, DISH_SPRITES, INGREDIENT_SPRITES,
+                                 TILE_SPRITES, SPRITE_BANK, TILE_SIZE, COLOR_TRANSPARENT,
+                                 COLOR_WHITE, COLOR_GREY, COLOR_GREEN, COLOR_ORANGE,
+                                 COLOR_RED, COLOR_LIGHT_BLUE, CARD_WIDTH, CARD_TOP_HEIGHT,
+                                 CARD_BOTTOM_HEIGHT, BAR_WIDTH, BAR_HEIGHT, CARD_DISH_X,
+                                 CARD_DISH_Y, CARD_ING_STEP_X, CARD_ING_Y,
+                                 CARD_CIRCLE_OFFSET_X, CARD_CIRCLE_OFFSET_Y,
+                                 CARD_CIRCLE_RADIUS, CARD_EQUIP_X, CARD_EQUIP_Y,
+                                 CARD_EQUIP_SRC_OFFSET, CARD_EQUIP_WIDTH, CARD_EQUIP_HEIGHT)
 
 #Customer order ticket holding a recipe and its remaining countdown in frames
 class Order:
@@ -51,11 +49,11 @@ class Order:
     def is_expired(self) -> bool:
         return self.__remaining_frames <= 0
 
-    #Draws a ticket fitting
+    #Draws a ticket fitting within the top ServiceBoard
     def draw(self, px_x, px_y):
         card_x = px_x + 1
 
-        # Top white card (12px) and bottom light-blue card (20px)
+        #Top white card (12px) and bottom light-blue card (20px)
         pyxel.rect(card_x, px_y, CARD_WIDTH, CARD_TOP_HEIGHT, COLOR_WHITE)
         pyxel.rect(card_x, px_y + CARD_TOP_HEIGHT, CARD_WIDTH, CARD_BOTTOM_HEIGHT, COLOR_LIGHT_BLUE)
 
@@ -87,7 +85,7 @@ class Order:
 
         for i in range(total_ing):
             ing_name = ingredients[i]
-            if ing_name in Ingredient.CHOPPABLE_NAMES:
+            if ing_name in CHOPPABLE_NAMES:
                 ing_state = "chopped"
             else:
                 ing_state = "raw"
